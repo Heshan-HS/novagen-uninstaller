@@ -21,10 +21,10 @@ using System.Security.Principal;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("NovaGen Pro v5.0 Setup")]
+[assembly: AssemblyTitle("NovaGen Pro v5.0.1 Setup")]
 [assembly: AssemblyProduct("NovaGen Zero-Trace Deep Uninstaller Pro")]
 [assembly: AssemblyCompany("NovaGen Systems")]
-[assembly: AssemblyVersion("5.0.0.0")]
+[assembly: AssemblyVersion("5.0.1.0")]
 
 namespace NovaGenSetup
 {
@@ -39,7 +39,7 @@ namespace NovaGenSetup
 
         public SetupForm()
         {
-            Text = "NovaGen Pro v5.0 — Setup Wizard";
+            Text = "NovaGen Pro v5.0.1 — Setup Wizard";
             Size = new Size(520, 340);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -48,7 +48,7 @@ namespace NovaGenSetup
             ForeColor = Color.FromArgb(248, 250, 252);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var lblTitle = new Label { Text = "NOVAGEN PRO v5.0", Font = new Font("Segoe UI", 16, FontStyle.Bold), ForeColor = Color.FromArgb(34, 211, 238), Location = new Point(24, 20), AutoSize = true };
+            var lblTitle = new Label { Text = "NOVAGEN PRO v5.0.1", Font = new Font("Segoe UI", 16, FontStyle.Bold), ForeColor = Color.FromArgb(34, 211, 238), Location = new Point(24, 20), AutoSize = true };
             var lblSub = new Label { Text = "Zero-Trace Deep Uninstaller, PC Speed Boost, Bloat Radar & Watchdog", Font = new Font("Segoe UI", 9.5f), ForeColor = Color.FromArgb(148, 163, 184), Location = new Point(24, 52), AutoSize = true };
 
             var lblDir = new Label { Text = "Install Directory:", Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Location = new Point(24, 95), AutoSize = true };
@@ -57,7 +57,7 @@ namespace NovaGenSetup
             btnBrowse.Click += (s, e) => { using (var f = new FolderBrowserDialog()) { if (f.ShowDialog() == DialogResult.OK) txtPath.Text = f.SelectedPath; } };
 
             chkDesktop = new CheckBox { Text = "Create Desktop Shortcut", Checked = true, Location = new Point(24, 160), AutoSize = true };
-            chkLaunch = new CheckBox { Text = "Launch NovaGen Pro v5.0 after installation", Checked = true, Location = new Point(24, 188), AutoSize = true };
+            chkLaunch = new CheckBox { Text = "Launch NovaGen Pro v5.0.1 after installation", Checked = true, Location = new Point(24, 188), AutoSize = true };
 
             pb = new ProgressBar { Location = new Point(24, 224), Width = 458, Height = 12, Minimum = 0, Maximum = 100 };
             lblStatus = new Label { Text = "Ready to install.", ForeColor = Color.FromArgb(148, 163, 184), Location = new Point(24, 242), AutoSize = true };
@@ -101,8 +101,8 @@ namespace NovaGenSetup
                 // Register in Windows Apps & Features
                 using (var key = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NovaGenPro"))
                 {
-                    key.SetValue("DisplayName", "NovaGen Zero-Trace Deep Uninstaller Pro v5.0");
-                    key.SetValue("DisplayVersion", "5.0.0");
+                    key.SetValue("DisplayName", "NovaGen Zero-Trace Deep Uninstaller Pro v5.0.1");
+                    key.SetValue("DisplayVersion", "5.0.1");
                     key.SetValue("Publisher", "NovaGen Systems");
                     key.SetValue("InstallLocation", targetDir);
                     key.SetValue("DisplayIcon", exeDest);

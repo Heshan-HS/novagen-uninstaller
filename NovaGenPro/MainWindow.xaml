@@ -1,7 +1,7 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         x:Class="NovaGenPro.MainWindow"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="NOVAGEN // ZERO-TRACE DEEP UNINSTALLER PRO v5.0"
+        Title="NOVAGEN // ZERO-TRACE DEEP UNINSTALLER PRO v5.0.1"
         Width="1380" Height="860" MinWidth="1120" MinHeight="720"
         WindowStartupLocation="CenterScreen"
         Background="#060B16"
@@ -248,7 +248,7 @@
                     <TextBlock Text="NOVAGEN" Foreground="#F8FAFC" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
                     <TextBlock Text=" // ZERO-TRACE DEEP UNINSTALLER PRO" Foreground="#64748B" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center" Margin="6,1,0,0"/>
                     <Border Background="#111C33" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="ENGINE v5.0" Foreground="#22D3EE" FontFamily="Consolas" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="ENGINE v5.0.1" Foreground="#22D3EE" FontFamily="Consolas" FontSize="10" FontWeight="Bold"/>
                     </Border>
                 </StackPanel>
 

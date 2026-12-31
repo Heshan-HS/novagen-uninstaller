@@ -113,7 +113,7 @@ namespace NovaGenPro
             {
                 _trayIcon = new System.Windows.Forms.NotifyIcon
                 {
-                    Text = "NovaGen Pro v5.0",
+                    Text = "NovaGen Pro v5.0.1",
                     Visible = true
                 };
                 var streamInfo = Application.GetResourceStream(new Uri("pack://application:,,,/NovaGen.ico"));
