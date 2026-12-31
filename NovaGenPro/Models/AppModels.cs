@@ -63,6 +63,8 @@ namespace NovaGenPro.Models
         public string SizeDisplay { get; set; }
         public string TargetPath { get; set; }
         public string RegValueName { get; set; }
+        /// <summary>True once the item is gone or is set to go at the next restart.</summary>
+        public bool IsRemoved { get; set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged(string name)

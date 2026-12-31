@@ -229,14 +229,16 @@ namespace NovaGenPro.Services
                 if (statusProgress != null) statusProgress.Report("Scanning Duplicate Media (SHA256 + Perceptual Image dHash)...");
                 var mediaRoots = new[] { Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), dlReal, dtReal }.Distinct(StringComparer.OrdinalIgnoreCase);
                 var allFiles = new List<FileInfo>();
+                // The same file must never be compared with itself, or its only copy would be called a duplicate.
+                var seenFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var mr in mediaRoots)
                 {
                     if (string.IsNullOrWhiteSpace(mr) || !Directory.Exists(mr)) continue;
                     try
                     {
-                        foreach (var f in new DirectoryInfo(mr).EnumerateFiles("*", SearchOption.AllDirectories))
+                        foreach (var f in FilesUnder(mr))
                         {
-                            if (f.Length >= 102400L && f.FullName.IndexOf(@"\Sorted\", StringComparison.OrdinalIgnoreCase) < 0)
+                            if (seenFiles.Add(f.FullName) && f.Length >= 102400L && f.FullName.IndexOf(@"\Sorted\", StringComparison.OrdinalIgnoreCase) < 0)
                             {
                                 allFiles.Add(f);
                                 if (allFiles.Count >= 2500) break;
@@ -307,6 +309,26 @@ namespace NovaGenPro.Services
             return results.OrderByDescending(r => r.SizeBytes).ToList();
         }
 
+        /// <summary>Every file below a folder. Links to other folders are not followed.</summary>
+        public static IEnumerable<FileInfo> FilesUnder(string root)
+        {
+            var stack = new Stack<string>();
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                FileInfo[] files;
+                try
+                {
+                    var dir = new DirectoryInfo(stack.Pop());
+                    files = dir.GetFiles();
+                    foreach (var d in dir.GetDirectories())
+                        if ((d.Attributes & FileAttributes.ReparsePoint) == 0) stack.Push(d.FullName);
+                }
+                catch { continue; }
+                foreach (var f in files) yield return f;
+            }
+        }
+
         public static long CleanItems(List<BloatRadarItem> toClean, IProgress<string> statusProgress, IProgress<BloatRadarItem> removedProgress)
         {
             long freedTotal = 0;
@@ -315,7 +337,7 @@ namespace NovaGenPro.Services
             {
                 idx++;
                 if (statusProgress != null) statusProgress.Report(string.Format("Cleaning ({0} / {1}) : {2} | Reclaimed: {3}", idx, toClean.Count, item.TargetPath, UninstallerService.FormatByteSize(freedTotal)));
-                if (UninstallerService.IsProtectedPath(item.TargetPath)) continue;
+                if (item.ItemType == "DIR_CONTENTS" ? !SafetyRules.CanEmpty(item.TargetPath) : UninstallerService.IsProtectedPath(item.TargetPath)) continue;
                 try
                 {
                     if (item.ItemType == "FILE")
@@ -339,7 +361,7 @@ namespace NovaGenPro.Services
                         if (Directory.Exists(item.TargetPath))
                         {
                             long before = item.SizeBytes;
-                            try { Directory.Delete(item.TargetPath, true); } catch { }
+                            UninstallerService.DeleteTree(item.TargetPath);
                             long after = Directory.Exists(item.TargetPath) ? UninstallerService.GetDirectorySizeFast(item.TargetPath) : 0;
                             freedTotal += Math.Max(0, before - after);
                             if (!Directory.Exists(item.TargetPath)) if (removedProgress != null) removedProgress.Report(item);

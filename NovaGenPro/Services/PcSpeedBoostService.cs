@@ -53,7 +53,7 @@ namespace NovaGenPro.Services
     {
         public static long CleanPathSafe(string path, bool dryRun)
         {
-            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path) || UninstallerService.IsProtectedPath(path))
+            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path) || !SafetyRules.CanEmpty(path))
                 return 0;
 
             long before = UninstallerService.GetDirectorySizeFast(path);
@@ -61,19 +61,9 @@ namespace NovaGenPro.Services
 
             try
             {
-                foreach (var f in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
-                {
+                foreach (var f in Directory.GetFiles(path))
                     try { File.SetAttributes(f, FileAttributes.Normal); File.Delete(f); } catch { }
-                }
-                foreach (var d in Directory.EnumerateDirectories(path, "*", SearchOption.AllDirectories).OrderByDescending(x => x.Length))
-                {
-                    try
-                    {
-                        if (!Directory.EnumerateFileSystemEntries(d).Any())
-                            Directory.Delete(d, false);
-                    }
-                    catch { }
-                }
+                foreach (var d in Directory.GetDirectories(path)) UninstallerService.DeleteTree(d);
             }
             catch { }
 

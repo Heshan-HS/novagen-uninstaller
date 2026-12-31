@@ -62,6 +62,7 @@
     </Compile>
     <Compile Include="Models\AppModels.cs" />
     <Compile Include="Services\NativeMethods.cs" />
+    <Compile Include="Services\SafetyRules.cs" />
     <Compile Include="Services\UninstallerService.cs" />
     <Compile Include="Services\PcSpeedBoostService.cs" />
     <Compile Include="Services\BloatRadarService.cs" />

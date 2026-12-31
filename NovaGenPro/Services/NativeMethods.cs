@@ -17,6 +17,28 @@ namespace NovaGenPro.Services
         [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         public static extern bool MoveFileEx(string lpExistingFileName, string lpNewFileName, MoveFileFlags dwFlags);
 
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern uint GetLongPathName(string shortPath, System.Text.StringBuilder longPath, uint size);
+
+        /// <summary>Turns a short name such as C:\PROGRA~1 into its real name, so the safety rules can recognise it.</summary>
+        public static string ToLongPath(string path)
+        {
+            if (path.IndexOf('~') < 0) return path;
+            // The end of the path may not exist, so the longest part that does exist is looked up.
+            string head = path, tail = "";
+            while (!string.IsNullOrEmpty(head))
+            {
+                var sb = new System.Text.StringBuilder(32768);
+                if (GetLongPathName(head, sb, (uint)sb.Capacity) > 0) return sb.ToString().TrimEnd('\\') + tail;
+                int cut = head.TrimEnd('\\').LastIndexOf('\\');
+                if (cut < 0) break;
+                tail = head.Substring(cut) + tail;
+                head = head.Substring(0, cut);
+                if (head.EndsWith(":")) break;
+            }
+            return path;
+        }
+
         public static bool ScheduleDeleteOnReboot(string path)
         {
             return MoveFileEx(path, null, MoveFileFlags.MOVEFILE_DELAY_UNTIL_REBOOT);

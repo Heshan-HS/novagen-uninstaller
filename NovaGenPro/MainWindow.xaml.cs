@@ -409,6 +409,21 @@ namespace NovaGenPro
                 await RunDeepScanIntoInspectorAsync(sel.DisplayName, sel.Publisher, sel.InstallLocation, sel.RegistryPath);
             };
 
+            BtnFreshResetApp.Click += async (s, e) =>
+            {
+                var sel = GridInstalledApps.SelectedItem as InstalledAppItem;
+                if (sel == null) { MessageBox.Show(this, "Select an application first.", "NovaGen", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                WriteNovaLog(string.Format("Looking for settings and caches of '{0}'. The program itself stays.", sel.DisplayName));
+                LblInspectorTarget.Text = "Fresh reset: " + sel.DisplayName;
+                var prog = new Progress<string>(m => LblStatusBar.Text = m);
+                var items = await Task.Run(() => UninstallerService.ScanFreshReset(sel, prog));
+                _leftoverItems.Clear();
+                foreach (var it in items) _leftoverItems.Add(it);
+                ShowLeftoverInspector();
+                UpdateSystemTelemetry();
+                WriteNovaLog(string.Format("Fresh reset: {0} found, {1} ticked. Close the program before you wipe.", items.Count, items.Count(i => i.IsSelected)));
+            };
+
             // Leftover Inspector Actions
             BtnSelectAllLeftovers.Click += (s, e) => { foreach (var i in _leftoverItems) i.IsSelected = true; UpdateSystemTelemetry(); };
             BtnSelectNoneLeftovers.Click += (s, e) => { foreach (var i in _leftoverItems) i.IsSelected = false; UpdateSystemTelemetry(); };
@@ -416,11 +431,11 @@ namespace NovaGenPro
             {
                 var sel = _leftoverItems.Where(i => i.IsSelected).ToList();
                 if (sel.Count == 0) return;
-                if (MessageBox.Show(this, string.Format("100% WIPE {0} selected leftover item(s)?\n\nRegistry backups are saved automatically to Backups\\.", sel.Count), "NovaGen // Zero-Trace Wipe", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                if (MessageBox.Show(this, string.Format("100% WIPE {0} selected leftover item(s)?\n\nRegistry keys and services are backed up to Backups\\ first.\nDeleted files and folders cannot be brought back.", sel.Count), "NovaGen // Zero-Trace Wipe", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                     return;
                 BtnNukeSelected.IsEnabled = false;
                 long reclaimed = await Task.Run(() => UninstallerService.WipeLeftovers(sel, _backupRoot, m => Dispatcher.Invoke(() => WriteNovaLog(m))));
-                foreach (var it in sel) _leftoverItems.Remove(it);
+                foreach (var it in sel) { if (it.IsRemoved) _leftoverItems.Remove(it); else it.IsSelected = false; }
                 _sessionReclaimedBytes += reclaimed;
                 UpdateSystemTelemetry();
                 BtnNukeSelected.IsEnabled = true;
@@ -460,7 +475,7 @@ namespace NovaGenPro
                 var sel = GridGhostItems.SelectedItem as GhostItem;
                 if (sel == null) return;
                 _leftoverItems.Clear();
-                _leftoverItems.Add(new LeftoverItem { IsSelected = true, ItemType = "FOLDER", LocationTag = sel.Location, SizeBytes = sel.SizeBytes, SizeDisplay = sel.SizeDisplay, TargetPath = sel.FullPath });
+                _leftoverItems.Add(new LeftoverItem { IsSelected = false, ItemType = "FOLDER", LocationTag = sel.Location, SizeBytes = sel.SizeBytes, SizeDisplay = sel.SizeDisplay, TargetPath = sel.FullPath });
                 LblInspectorTarget.Text = "Target: " + sel.FolderName;
                 ShowLeftoverInspector();
                 UpdateSystemTelemetry();
@@ -525,7 +540,7 @@ namespace NovaGenPro
                                 if (!oldSet.Contains(d) && !UninstallerService.IsProtectedPath(d))
                                 {
                                     long sz = UninstallerService.GetDirectorySizeFast(d);
-                                    list.Add(new LeftoverItem { IsSelected = true, ItemType = "FOLDER", LocationTag = "Snapshot Diff", SizeBytes = sz, SizeDisplay = UninstallerService.FormatByteSize(sz), TargetPath = d });
+                                    list.Add(new LeftoverItem { IsSelected = false, ItemType = "FOLDER", LocationTag = "Snapshot Diff", SizeBytes = sz, SizeDisplay = UninstallerService.FormatByteSize(sz), TargetPath = d });
                                 }
                             }
                         }
@@ -704,7 +719,7 @@ namespace NovaGenPro
             foreach (var it in items) _leftoverItems.Add(it);
             ShowLeftoverInspector();
             UpdateSystemTelemetry();
-            WriteNovaLog(string.Format("Deep Scan Complete: Found {0} leftover trace(s).", _leftoverItems.Count));
+            WriteNovaLog(string.Format("Deep Scan Complete: Found {0} leftover trace(s), {1} ticked. Items that are not ticked may belong to another program, so check them first.", _leftoverItems.Count, _leftoverItems.Count(i => i.IsSelected)));
         }
 
         private void RefreshSnapshotsList()
